@@ -41,7 +41,7 @@ class Tools:
         """Admin/Tool-level connection settings (configured in Workspace > Tools)."""
 
         OPENBAO_ADDR: str = Field(
-            default="https://vault.spencer.lan",
+            default="https://vault.example.com",
             description="Base URL of the vault (proxied HTTPS/443).",
         )
         SECRETS_MOUNT: str = Field(

@@ -48,6 +48,12 @@ TOOLS_METADATA = [
         "file": "tools/gitea_api.py",
         "description": "Native async Gitea REST API v1 tool for managing repositories, branches, files, issues, pull requests, and releases without a local CLI.",
     },
+    {
+        "id": "ntfy_api",
+        "name": "ntfy Push Notifications",
+        "file": "tools/ntfy_api.py",
+        "description": "Native async ntfy HTTP API tool for sending push notifications, scheduling reminders, and reading recent messages.",
+    },
 ]
 
 SKILLS_METADATA = [

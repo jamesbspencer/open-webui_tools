@@ -67,7 +67,7 @@ When operating inside an **Open Terminal** container/shell without access to Ope
 Configure connection parameters:
 
 ```bash
-export SSH_HOST="${SSH_HOST:-192.168.1.50}"
+export SSH_HOST="${SSH_HOST:-ubuntu-server.example.internal}"
 export SSH_PORT="${SSH_PORT:-22}"
 export SSH_USERNAME="${SSH_USERNAME:-ubuntu}"
 export SSH_KEY_FILE="${SSH_KEY_FILE:-$HOME/.ssh/id_rsa}"

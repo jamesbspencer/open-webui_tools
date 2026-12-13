@@ -69,7 +69,7 @@ When running inside an **Open Terminal** shell session without access to Open We
 Define the target Vault instance and credentials:
 
 ```bash
-export OPENBAO_ADDR="${OPENBAO_ADDR:-https://vault.spencer.lan}"
+export OPENBAO_ADDR="${OPENBAO_ADDR:-https://vault.example.com}"
 export SECRETS_MOUNT="${SECRETS_MOUNT:-kv}"
 export OPENBAO_USERNAME="${OPENBAO_USERNAME:-}"
 export OPENBAO_PASSWORD="${OPENBAO_PASSWORD:-}"
@@ -184,7 +184,7 @@ If the `bao` or `vault` binary is installed in Open Terminal:
 
 ```bash
 # Set target address
-export VAULT_ADDR="https://vault.spencer.lan"
+export VAULT_ADDR="https://vault.example.com"
 
 # Authenticate via stdin to avoid exposing password in process tables
 printf '%s\n' "$OPENBAO_PASSWORD" | bao login -method=userpass username="$OPENBAO_USERNAME" password=-
@@ -212,7 +212,7 @@ If Python is available in Open Terminal, you can run a self-contained Python scr
 python3 - << 'EOF'
 import json, os, ssl, urllib.request
 
-addr = os.getenv("OPENBAO_ADDR", "https://vault.spencer.lan").rstrip("/")
+addr = os.getenv("OPENBAO_ADDR", "https://vault.example.com").rstrip("/")
 user = os.getenv("OPENBAO_USERNAME")
 pwd = os.getenv("OPENBAO_PASSWORD")
 mount = os.getenv("SECRETS_MOUNT", "kv")

@@ -34,7 +34,7 @@ flowchart TD
 Export these variables in your Open Terminal session:
 
 ```bash
-export GITEA_URL="${GITEA_URL:-https://git.spencer.lan}"
+export GITEA_URL="${GITEA_URL:-https://git.example.com}"
 export GITEA_TOKEN="${GITEA_TOKEN:-}"
 export GITEA_USER="${GITEA_USER:-}"
 export GITEA_SSH_KEY_FILE="${GITEA_SSH_KEY_FILE:-$HOME/.ssh/id_rsa}"

@@ -118,7 +118,27 @@ A native async `httpx` Gitea REST API v1 tool (Open WebUI 0.14.0+) for interacti
 
 ---
 
-### 6. Gitea CLI & Open Terminal ([`skills/gitea_cli/SKILL.md`](skills/gitea_cli/SKILL.md))
+### 6. ntfy Push Notifications ([`tools/ntfy_api.py`](tools/ntfy_api.py))
+
+A native async `httpx` client for [ntfy](https://ntfy.sh/) (Open WebUI 0.14.0+) allowing LLMs to send push notifications, schedule delayed reminders, and read recent cached topic messages.
+
+- **Capabilities**:
+  - `ntfy_health`: Check ntfy server health via `/v1/health`.
+  - `send_notification`: Publish instant or delayed (`delay`) notifications with custom `title`, `priority` (`min`/`low`/`default`/`high`/`urgent`), emoji `tags`, `click_url`, and `markdown` support.
+  - `read_recent_messages`: Poll recent cached messages from a topic (`since`, `limit`) without blocking.
+- **Valves**:
+  - `NTFY_URL`: Base URL of the ntfy server (default: `http://ntfy`).
+  - `DEFAULT_TOPIC`: Optional default topic name when `topic` is omitted.
+  - `NTFY_TOKEN`: Optional fallback Bearer access token (`tk_...`).
+  - `NTFY_USERNAME` / `NTFY_PASSWORD`: Optional fallback Basic Auth credentials.
+  - `VERIFY_TLS`: Verify TLS certificates for HTTPS connections (default: `True`).
+  - `TIMEOUT_SECONDS`: HTTP request timeout in seconds (default: `10.0`).
+- **UserValves**: Per-user `DEFAULT_TOPIC`, `NTFY_TOKEN`, and `NTFY_USERNAME` / `NTFY_PASSWORD` overrides.
+- **Security Features**: Strict topic name validation (`^[A-Za-z0-9_-]{1,64}$`), `http(s)`-only `click_url` validation, and per-user token/topic isolation.
+
+---
+
+### 7. Gitea CLI & Open Terminal ([`skills/gitea_cli/SKILL.md`](skills/gitea_cli/SKILL.md))
 
 An operational runbook for managing Gitea repositories, issues, pull requests, and releases directly from Open WebUI's **Open Terminal** environment.
 
@@ -163,6 +183,7 @@ To install any tool individually without using `install.py`:
 | **OpenWrt Router Client** | `openwrt_client` | [`tools/openwrt_client.py`](tools/openwrt_client.py) | [`skills/openwrt_client/SKILL.md`](skills/openwrt_client/SKILL.md) |
 | **Ubuntu SSH Client** | `ubuntu_ssh_client` | [`tools/ubuntu_ssh_client.py`](tools/ubuntu_ssh_client.py) | [`skills/ubuntu_ssh_client/SKILL.md`](skills/ubuntu_ssh_client/SKILL.md) |
 | **Gitea API Client** | `gitea_api` | [`tools/gitea_api.py`](tools/gitea_api.py) | [`skills/gitea_cli/SKILL.md`](skills/gitea_cli/SKILL.md) |
+| **ntfy Push Notifications** | `ntfy_api` | [`tools/ntfy_api.py`](tools/ntfy_api.py) | — |
 
 4. Click **Save** (Open WebUI automatically installs any Python packages declared in the tool's `requirements:` header, such as `paramiko` for `ubuntu_ssh_client`).
 5. Click the **Settings (Gear Icon)** next to the saved tool to configure its global **Valves** (server URL, mount/port, TLS settings, or fallback credentials).
@@ -239,6 +260,7 @@ open-webui_tools/
 ├── install.py                     # Automated Open WebUI deployment script
 ├── tools/
 │   ├── gitea_api.py               # Gitea REST API v1 tool (native async httpx, no CLI)
+│   ├── ntfy_api.py                # ntfy push notifications & reminders tool (native async httpx)
 │   ├── openbao_client.py          # OpenBao KV v2 client tool (sync/CLI)
 │   ├── openbao_vault.py           # OpenBao Vault KV v2 tool (native async httpx)
 │   ├── openwrt_client.py          # OpenWrt ubus JSON-RPC router client tool
@@ -255,6 +277,7 @@ open-webui_tools/
 └── tests/
     ├── test_gitea_api.py          # Unit tests for native async Gitea API tool
     ├── test_install.py            # Unit tests for install.py and skills parity
+    ├── test_ntfy_api.py           # Unit tests for native async ntfy push notification tool
     ├── test_openbao_client.py     # Unit and integration tests for OpenBao client
     ├── test_openbao_vault.py      # Unit tests for native async OpenBao Vault tool
     ├── test_openwrt_client.py     # Unit and integration tests for OpenWrt client
