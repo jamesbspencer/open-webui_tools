@@ -1,3 +1,4 @@
+import asyncio
 import subprocess
 import unittest
 from unittest.mock import MagicMock, patch
@@ -66,13 +67,13 @@ class TestUbuntuSSHClient(unittest.TestCase):
     @patch.object(Tools, "_run_remote_command")
     def test_execute_command_success(self, mock_run):
         mock_run.return_value = (0, "Linux ubuntu 5.15.0-generic", "")
-        res = self.tool.execute_command("uname -r")
+        res = asyncio.run(self.tool.execute_command("uname -r"))
         self.assertEqual(res, "Linux ubuntu 5.15.0-generic")
 
     @patch.object(Tools, "_run_remote_command")
     def test_execute_command_nonzero_exit(self, mock_run):
         mock_run.return_value = (1, "", "command not found")
-        res = self.tool.execute_command("foobar")
+        res = asyncio.run(self.tool.execute_command("foobar"))
         self.assertIn("[Exit Status: 1]", res)
         self.assertIn("command not found", res)
 
@@ -93,7 +94,7 @@ class TestUbuntuSSHClient(unittest.TestCase):
             "/dev/sda1        98G   32G   62G  35% /\n"
         )
         mock_run.return_value = (0, probe_stdout, "")
-        status = self.tool.get_system_status()
+        status = asyncio.run(self.tool.get_system_status())
         self.assertIn("os", status)
         self.assertEqual(status["os"], "Ubuntu 22.04.4 LTS")
         self.assertIn("uptime_raw", status)
@@ -104,7 +105,7 @@ class TestUbuntuSSHClient(unittest.TestCase):
     @patch.object(Tools, "_run_remote_command")
     def test_read_file_quoting(self, mock_run):
         mock_run.return_value = (0, "server { listen 80; }", "")
-        res = self.tool.read_file("/etc/nginx/sites available/default.conf", max_lines=50)
+        res = asyncio.run(self.tool.read_file("/etc/nginx/sites available/default.conf", max_lines=50))
         self.assertEqual(res, "server { listen 80; }")
         called_cmd = mock_run.call_args[0][0]
         # Verify path with spaces is properly shell-quoted
@@ -113,16 +114,16 @@ class TestUbuntuSSHClient(unittest.TestCase):
     @patch.object(Tools, "_run_remote_command")
     def test_manage_service(self, mock_run):
         # 1. Invalid action rejected
-        err = self.tool.manage_service("nginx", "destroy")
+        err = asyncio.run(self.tool.manage_service("nginx", "destroy"))
         self.assertIn("Invalid action", err)
 
         # 2. Invalid service name with injection attempt rejected
-        err_inj = self.tool.manage_service("nginx; reboot", "status")
+        err_inj = asyncio.run(self.tool.manage_service("nginx; reboot", "status"))
         self.assertIn("Invalid service name", err_inj)
 
         # 3. Valid action executes systemctl with quoting
         mock_run.return_value = (0, "Active: active (running)", "")
-        res = self.tool.manage_service("nginx", "status")
+        res = asyncio.run(self.tool.manage_service("nginx", "status"))
         self.assertIn("SUCCESS", res)
         self.assertIn("active (running)", res)
         mock_run.assert_called_with("systemctl status nginx", override_host=None, __user__=None)
@@ -130,7 +131,7 @@ class TestUbuntuSSHClient(unittest.TestCase):
     @patch.object(Tools, "_run_remote_command")
     def test_write_file_base64_transport(self, mock_run):
         mock_run.return_value = (0, "", "")
-        res = self.tool.write_file("/tmp/app config.txt", "Hello World\nLine 2")
+        res = asyncio.run(self.tool.write_file("/tmp/app config.txt", "Hello World\nLine 2"))
         self.assertIn("Successfully wrote", res)
         called_cmd = mock_run.call_args[0][0]
         # Verify base64 transport and shlex quoting on path with spaces

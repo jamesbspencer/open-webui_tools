@@ -25,6 +25,12 @@ TOOLS_METADATA = [
         "description": "OpenBao / HashiCorp Vault KV v2 secrets management tool with per-user credential isolation.",
     },
     {
+        "id": "openbao_vault",
+        "name": "OpenBao Vault",
+        "file": "tools/openbao_vault.py",
+        "description": "Native async OpenBao KV v2 tool using username/password (userpass) authentication over the HTTP API with namespace support.",
+    },
+    {
         "id": "openwrt_client",
         "name": "OpenWrt Router Client",
         "file": "tools/openwrt_client.py",
@@ -35,6 +41,12 @@ TOOLS_METADATA = [
         "name": "Ubuntu SSH Client",
         "file": "tools/ubuntu_ssh_client.py",
         "description": "Remote command execution, system diagnostics, and file management on Ubuntu Linux via SSH.",
+    },
+    {
+        "id": "gitea_api",
+        "name": "Gitea API Client",
+        "file": "tools/gitea_api.py",
+        "description": "Native async Gitea REST API v1 tool for managing repositories, branches, files, issues, pull requests, and releases without a local CLI.",
     },
 ]
 

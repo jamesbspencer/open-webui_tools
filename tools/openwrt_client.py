@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import itertools
 import threading
 from typing import Any, Optional
@@ -116,7 +117,7 @@ class Tools:
             {"Content-Type": "application/json", "Accept": "application/json"}
         )
 
-    def close(self) -> None:
+    def _close(self) -> None:
         """Close the underlying HTTP session connection pool."""
         if hasattr(self, "session") and self.session:
             self.session.close()
@@ -125,7 +126,7 @@ class Tools:
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        self.close()
+        self._close()
 
     @property
     def token(self) -> Optional[str]:
@@ -329,7 +330,7 @@ class Tools:
     # Public Tool Functions (Exposed to Open WebUI / LLM)
     # -------------------------------------------------------------------------
 
-    def get_system_info(self, __user__: Optional[dict] = None) -> dict:
+    async def get_system_info(self, __user__: Optional[dict] = None) -> dict:
         """
         Get system health information from OpenWrt including model, release, uptime, CPU load, and memory usage.
 
@@ -361,7 +362,7 @@ class Tools:
         except Exception as e:
             return {"error": f"Failed to retrieve system info: {e}"}
 
-    def get_network_status(self, __user__: Optional[dict] = None) -> dict:
+    async def get_network_status(self, __user__: Optional[dict] = None) -> dict:
         """
         Get status of all active network interfaces on the router (e.g. LAN, WAN, WWAN), including IP addresses and DNS.
 
@@ -396,7 +397,7 @@ class Tools:
         except Exception as e:
             return {"error": f"Failed to retrieve network status: {e}"}
 
-    def get_dhcp_leases(self, __user__: Optional[dict] = None) -> list[dict]:
+    async def get_dhcp_leases(self, __user__: Optional[dict] = None) -> list[dict]:
         """
         Get active DHCP client leases (connected devices, assigned IP addresses, MAC addresses, and hostnames).
 
@@ -447,7 +448,7 @@ class Tools:
 
         return leases
 
-    def get_wireless_status(self, __user__: Optional[dict] = None) -> dict:
+    async def get_wireless_status(self, __user__: Optional[dict] = None) -> dict:
         """
         Get status of wireless radios, configured SSIDs, operating channels, and connected Wi-Fi clients.
 
@@ -481,7 +482,7 @@ class Tools:
         except Exception as e:
             return {"error": f"Failed to retrieve wireless status: {e}"}
 
-    def uci_get(
+    async def uci_get(
         self,
         config: str,
         section: Optional[str] = None,
@@ -518,7 +519,7 @@ class Tools:
         except Exception as e:
             return {"error": f"Failed to query UCI configuration '{config}': {e}"}
 
-    def call_ubus(
+    async def call_ubus(
         self,
         object_name: str,
         method: str,
@@ -553,7 +554,7 @@ class Tools:
         except Exception as e:
             return {"error": f"ubus procedure '{object_name}.{method}' failed: {e}"}
 
-    def reboot_system(self, confirm: bool = False, __user__: Optional[dict] = None) -> str:
+    async def reboot_system(self, confirm: bool = False, __user__: Optional[dict] = None) -> str:
         """
         Reboot the OpenWrt router. Requires setting confirm=True and administrative privileges.
 
@@ -583,18 +584,18 @@ def main():
     tool = Tools()
     print(f"Connecting to OpenWrt router at {tool.valves.OPENWRT_URL}...")
     try:
-        sysinfo = tool.get_system_info()
+        sysinfo = asyncio.run(tool.get_system_info())
         print(f"Connected successfully! Model: {sysinfo.get('model')}")
         print(f"Uptime: {sysinfo.get('uptime_seconds')} seconds")
         print("\nNetwork interfaces:")
-        net = tool.get_network_status()
+        net = asyncio.run(tool.get_network_status())
         for name, details in net.items():
             if isinstance(details, dict):
                 print(f"  - {name}: up={details.get('up')}, IPv4={details.get('ipv4_addresses')}")
     except Exception as e:
         print(f"Error: {e}")
     finally:
-        tool.close()
+        tool._close()
 
 
 if __name__ == "__main__":

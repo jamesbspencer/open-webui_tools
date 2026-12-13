@@ -6,9 +6,33 @@ A collection of custom tools and extensions for [Open WebUI](https://github.com/
 
 ## Available Tools & Skills
 
-### 1. OpenBao / Vault KV Client ([`tools/openbao_client.py`](file:///Users/jspencer/projects/open-webui_tools/tools/openbao_client.py))
+### 1. OpenBao Vault — Native Async ([`tools/openbao_vault.py`](tools/openbao_vault.py))
 
-An integration tool allowing Open WebUI and connected LLMs to interact with an [OpenBao](https://openbao.org/) (or HashiCorp Vault) Key-Value (KV v2) secrets engine.
+A native async `httpx` OpenBao KV v2 tool (v1.1.0, Open WebUI 0.14.0+) with namespace support and real-time status event emitter updates.
+
+- **Capabilities**:
+  - `vault_status`: Check OpenBao server health, version, initialization, and seal state.
+  - `list_secrets`: List secret names and subfolders at a KV v2 path.
+  - `get_secret`: Fetch key-value pairs (or a single key) from a secret path.
+  - `put_secret`: Write or update key-value pairs with optional merge (`merge=True` by default).
+  - `delete_secret`: Soft-delete the latest version of a secret.
+  - `search_secrets`: Recursively search KV v2 secret paths by case-insensitive substring.
+- **Valves**:
+  - `OPENBAO_ADDR`: Remote or local OpenBao base URL (default: `http://openbao:8200`).
+  - `OPENBAO_NAMESPACE`: Optional namespace sent via `X-Vault-Namespace` header.
+  - `OPENBAO_USERNAME` / `OPENBAO_PASSWORD`: OpenBao userpass credentials.
+  - `SECRETS_MOUNT`: KV v2 secrets engine mount path (default: `kv`).
+  - `VERIFY_TLS`: Verify TLS certificates for HTTPS connections (default: `True`).
+  - `TIMEOUT_SECONDS`: HTTP request timeout in seconds (default: `10.0`).
+- **UserValves**: Per-user `OPENBAO_NAMESPACE`, `OPENBAO_USERNAME`, and `OPENBAO_PASSWORD` overrides.
+- **Security Features**: Per-user/namespace token caching, automatic token refresh on HTTP 403, and path sanitization blocking `..` directory traversal.
+- **Skill**: [`skills/openbao_client/SKILL.md`](skills/openbao_client/SKILL.md)
+
+---
+
+### 2. OpenBao / Vault KV Client ([`tools/openbao_client.py`](tools/openbao_client.py))
+
+An integration tool allowing Open WebUI and connected LLMs to interact with an [OpenBao](https://openbao.org/) (or HashiCorp Vault) Key-Value (KV v2) secrets engine using synchronous `requests` with standalone CLI support.
 
 - **Capabilities**: Discover secret keys (`list_secrets`), retrieve key/value data (`read_secret`), and create or update secrets (`write_secret`).
 - **Valves**:
@@ -19,11 +43,11 @@ An integration tool allowing Open WebUI and connected LLMs to interact with an [
   - `OPENBAO_USERNAME` / `OPENBAO_PASSWORD`: Optional fallback credentials.
 - **UserValves**: Personal userpass username and password saved to the user's chat profile.
 - **Security Features**: Per-user token isolation (`__user__["id"]:username`), automatic token renewal on HTTP 401/403, path sanitization against directory traversal, and server-side token revocation on `logout()`.
-- **Skill**: [`skills/openbao_client/SKILL.md`](file:///Users/jspencer/projects/open-webui_tools/skills/openbao_client/SKILL.md)
+- **Skill**: [`skills/openbao_client/SKILL.md`](skills/openbao_client/SKILL.md)
 
 ---
 
-### 2. OpenWrt Router Client ([`tools/openwrt_client.py`](file:///Users/jspencer/projects/open-webui_tools/tools/openwrt_client.py))
+### 3. OpenWrt Router Client ([`tools/openwrt_client.py`](tools/openwrt_client.py))
 
 A router management and network diagnostics tool interfacing with OpenWrt's `ubus` JSON-RPC interface (`/ubus`).
 
@@ -43,11 +67,11 @@ A router management and network diagnostics tool interfacing with OpenWrt's `ubu
   - `OPENWRT_USERNAME` / `OPENWRT_PASSWORD`: Optional fallback credentials.
 - **UserValves**: Personal OpenWrt username (e.g., `root`) and password persisted in chat session controls.
 - **Security Features**: Multi-tenant token isolation, blocking of dangerous shell execution (`file.exec`), automatic redaction of Wi-Fi PSK and VPN keys in UCI queries, and admin-only enforcement on router reboots.
-- **Skill**: [`skills/openwrt_client/SKILL.md`](file:///Users/jspencer/projects/open-webui_tools/skills/openwrt_client/SKILL.md)
+- **Skill**: [`skills/openwrt_client/SKILL.md`](skills/openwrt_client/SKILL.md)
 
 ---
 
-### 3. Ubuntu SSH Client ([`tools/ubuntu_ssh_client.py`](file:///Users/jspencer/projects/open-webui_tools/tools/ubuntu_ssh_client.py))
+### 4. Ubuntu SSH Client ([`tools/ubuntu_ssh_client.py`](tools/ubuntu_ssh_client.py))
 
 A remote command execution, service management, and diagnostic tool for Ubuntu Linux servers via SSH.
 
@@ -65,11 +89,36 @@ A remote command execution, service management, and diagnostic tool for Ubuntu L
   - `SSH_USERNAME` / `SSH_PASSWORD` / `SSH_KEY`: Optional fallback credentials.
 - **UserValves**: Personal host, port, username, password, or SSH private key (PEM/OpenSSH) saved per user.
 - **Security Features**: Per-user credential isolation, masked secrets in UI, output bounds preventing LLM token exhaustion, and safe execution timeouts.
-- **Skill**: [`skills/ubuntu_ssh_client/SKILL.md`](file:///Users/jspencer/projects/open-webui_tools/skills/ubuntu_ssh_client/SKILL.md)
+- **Skill**: [`skills/ubuntu_ssh_client/SKILL.md`](skills/ubuntu_ssh_client/SKILL.md)
 
 ---
 
-### 4. Gitea CLI & Open Terminal ([`skills/gitea_cli/SKILL.md`](file:///Users/jspencer/projects/open-webui_tools/skills/gitea_cli/SKILL.md))
+### 5. Gitea API Client ([`tools/gitea_api.py`](tools/gitea_api.py))
+
+A native async `httpx` Gitea REST API v1 tool (Open WebUI 0.14.0+) for interacting with Gitea directly over HTTP—no local CLI (`tea` or `git`) required.
+
+- **Capabilities**:
+  - `get_current_user`: Verify Personal Access Token (PAT) authentication and inspect the active user profile.
+  - `list_repos`, `get_repo`, `create_repo`: List, search, inspect, and create personal or organization repositories.
+  - `list_branches`: Inspect repository branches, latest commit SHAs, and branch protection status.
+  - `get_file_content`, `create_or_update_file`: Read files/directories and create or update files directly via the Gitea Contents API (Base64-encoded, automatic SHA lookup on updates).
+  - `list_issues`, `create_issue`, `add_issue_comment`: Manage repository issues and post comments.
+  - `list_pull_requests`, `create_pull_request`, `merge_pull_request`: List, create, and merge pull requests (`squash`, `merge`, `rebase`, `rebase-merge`, `fast-forward-only`).
+  - `list_releases`: List repository releases and tags.
+- **Valves**:
+  - `GITEA_URL`: Base URL of the Gitea instance (default: `http://gitea:3000`).
+  - `GITEA_TOKEN`: Optional fallback Personal Access Token.
+  - `DEFAULT_OWNER`: Optional default repository owner or organization name.
+  - `VERIFY_TLS`: Verify TLS certificates for HTTPS connections (default: `True`).
+  - `TIMEOUT_SECONDS`: HTTP request timeout in seconds (default: `15.0`).
+  - `MAX_RESPONSE_CHARS`: File content truncation limit (default: `12000`).
+- **UserValves**: Per-user `GITEA_TOKEN` and `DEFAULT_OWNER` overrides.
+- **Security Features**: Per-user PAT isolation, URL path encoding, `..` traversal blocking on file paths, and bounded file content output.
+- **Skill**: [`skills/gitea_cli/SKILL.md`](skills/gitea_cli/SKILL.md)
+
+---
+
+### 6. Gitea CLI & Open Terminal ([`skills/gitea_cli/SKILL.md`](skills/gitea_cli/SKILL.md))
 
 An operational runbook for managing Gitea repositories, issues, pull requests, and releases directly from Open WebUI's **Open Terminal** environment.
 
@@ -81,7 +130,7 @@ An operational runbook for managing Gitea repositories, issues, pull requests, a
   - Pull requests: non-interactive PR creation, checkout, review/approval, and merging (squash, merge, rebase).
   - Releases: create and manage release tags and assets.
   - Fallback REST API: complete `curl` + `jq` recipes for headless or minimal Open Terminal environments.
-- **Skill**: [`skills/gitea_cli/SKILL.md`](file:///Users/jspencer/projects/open-webui_tools/skills/gitea_cli/SKILL.md)
+- **Skill**: [`skills/gitea_cli/SKILL.md`](skills/gitea_cli/SKILL.md)
 
 ---
 
@@ -99,9 +148,29 @@ python3 install.py --tools-only
 python3 install.py --skills-only
 ```
 
-### Manual UI Installation
-- **Tools**: In Open WebUI, navigate to **Workspace > Tools**, click **+**, paste the tool file from `tools/`, and save.
-- **Skills**: In Open WebUI, navigate to **Workspace > Skills**, click **+**, paste the skill markdown from `skills/<tool>/SKILL.md`, and save.
+### Manual UI Installation (Per-Tool / Per-Skill)
+
+To install any tool individually without using `install.py`:
+
+1. Sign in to Open WebUI as an administrator and navigate to **Workspace > Tools**.
+2. Click **+** (**Create a Tool**).
+3. Enter the **Name**, **ID**, and **Description** from the table below, then paste the full contents of the corresponding Python file into the code editor:
+
+| Tool | Recommended ID | Source File | Matching Skill (Optional) |
+| :--- | :--- | :--- | :--- |
+| **OpenBao Vault** *(recommended)* | `openbao_vault` | [`tools/openbao_vault.py`](tools/openbao_vault.py) | [`skills/openbao_client/SKILL.md`](skills/openbao_client/SKILL.md) |
+| **OpenBao KV Client** *(legacy sync)* | `openbao_client` | [`tools/openbao_client.py`](tools/openbao_client.py) | [`skills/openbao_client/SKILL.md`](skills/openbao_client/SKILL.md) |
+| **OpenWrt Router Client** | `openwrt_client` | [`tools/openwrt_client.py`](tools/openwrt_client.py) | [`skills/openwrt_client/SKILL.md`](skills/openwrt_client/SKILL.md) |
+| **Ubuntu SSH Client** | `ubuntu_ssh_client` | [`tools/ubuntu_ssh_client.py`](tools/ubuntu_ssh_client.py) | [`skills/ubuntu_ssh_client/SKILL.md`](skills/ubuntu_ssh_client/SKILL.md) |
+| **Gitea API Client** | `gitea_api` | [`tools/gitea_api.py`](tools/gitea_api.py) | [`skills/gitea_cli/SKILL.md`](skills/gitea_cli/SKILL.md) |
+
+4. Click **Save** (Open WebUI automatically installs any Python packages declared in the tool's `requirements:` header, such as `paramiko` for `ubuntu_ssh_client`).
+5. Click the **Settings (Gear Icon)** next to the saved tool to configure its global **Valves** (server URL, mount/port, TLS settings, or fallback credentials).
+
+To install an individual **Skill** (including the standalone [`gitea_cli`](skills/gitea_cli/SKILL.md) skill):
+
+1. Navigate to **Workspace > Skills** and click **+**.
+2. Enter the skill name and description, paste the full contents of `skills/<skill>/SKILL.md`, and click **Save**.
 
 ---
 
@@ -169,7 +238,9 @@ open-webui_tools/
 ├── README.md                      # Project documentation
 ├── install.py                     # Automated Open WebUI deployment script
 ├── tools/
-│   ├── openbao_client.py          # OpenBao KV v2 client tool
+│   ├── gitea_api.py               # Gitea REST API v1 tool (native async httpx, no CLI)
+│   ├── openbao_client.py          # OpenBao KV v2 client tool (sync/CLI)
+│   ├── openbao_vault.py           # OpenBao Vault KV v2 tool (native async httpx)
 │   ├── openwrt_client.py          # OpenWrt ubus JSON-RPC router client tool
 │   └── ubuntu_ssh_client.py       # Ubuntu Linux SSH management client tool
 ├── skills/
@@ -182,8 +253,10 @@ open-webui_tools/
 │   └── ubuntu_ssh_client/
 │       └── SKILL.md               # Ubuntu SSH operational runbook and skill
 └── tests/
+    ├── test_gitea_api.py          # Unit tests for native async Gitea API tool
     ├── test_install.py            # Unit tests for install.py and skills parity
     ├── test_openbao_client.py     # Unit and integration tests for OpenBao client
+    ├── test_openbao_vault.py      # Unit tests for native async OpenBao Vault tool
     ├── test_openwrt_client.py     # Unit and integration tests for OpenWrt client
     └── test_ubuntu_ssh_client.py  # Unit and integration tests for Ubuntu SSH client
 ```

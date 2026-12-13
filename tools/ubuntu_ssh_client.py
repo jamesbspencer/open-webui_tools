@@ -8,6 +8,7 @@ requirements: paramiko
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import io
 import os
@@ -355,7 +356,7 @@ class Tools:
     # Public Tool Functions (Exposed to Open WebUI / LLM)
     # -------------------------------------------------------------------------
 
-    def execute_command(
+    async def execute_command(
         self,
         command: str,
         host: Optional[str] = None,
@@ -386,7 +387,7 @@ class Tools:
         except Exception as e:
             return f"Error executing SSH command: {e}"
 
-    def get_system_status(
+    async def get_system_status(
         self,
         host: Optional[str] = None,
         __user__: Optional[dict] = None,
@@ -443,7 +444,7 @@ class Tools:
         except Exception as e:
             return {"error": f"Failed to retrieve system status: {e}"}
 
-    def read_file(
+    async def read_file(
         self,
         remote_path: str,
         host: Optional[str] = None,
@@ -477,7 +478,7 @@ class Tools:
         except Exception as e:
             return f"Failed to read remote file: {e}"
 
-    def write_file(
+    async def write_file(
         self,
         remote_path: str,
         content: str,
@@ -510,7 +511,7 @@ class Tools:
         except Exception as e:
             return f"Failed to write remote file: {e}"
 
-    def manage_service(
+    async def manage_service(
         self,
         service_name: str,
         action: str,
@@ -559,7 +560,7 @@ def main():
     tool = Tools()
     print(f"Connecting to Ubuntu host at {tool.valves.SSH_HOST or 'Not configured'}...")
     try:
-        res = tool.execute_command("uname -a && uptime")
+        res = asyncio.run(tool.execute_command("uname -a && uptime"))
         print("Output:\n", res)
     except Exception as e:
         print("Error:", e)

@@ -1,3 +1,4 @@
+import asyncio
 import sys
 import types
 import unittest
@@ -67,7 +68,7 @@ class TestOpenWrtClient(unittest.TestCase):
         self.tool.valves.REQUEST_TIMEOUT = 10
 
     def tearDown(self):
-        self.tool.close()
+        self.tool._close()
 
     def test_user_token_cache_isolation(self):
         user1 = {"id": "user_alpha"}
@@ -93,38 +94,38 @@ class TestOpenWrtClient(unittest.TestCase):
 
     def test_reboot_system_guards(self):
         # 1. Aborted if confirm is False
-        res = self.tool.reboot_system(confirm=False)
+        res = asyncio.run(self.tool.reboot_system(confirm=False))
         self.assertIn("confirm", res)
 
         # 2. Blocked if user is not admin
         user_regular = {"id": "user_1", "role": "user"}
         with self.assertRaises(PermissionError):
-            self.tool.reboot_system(confirm=True, __user__=user_regular)
+            asyncio.run(self.tool.reboot_system(confirm=True, __user__=user_regular))
 
         # 3. Allowed if user is admin
         user_admin = {"id": "admin_1", "role": "admin"}
         with patch.object(self.tool, "_ubus_call") as mock_ubus:
-            msg = self.tool.reboot_system(confirm=True, __user__=user_admin)
+            msg = asyncio.run(self.tool.reboot_system(confirm=True, __user__=user_admin))
             self.assertIn("rebooting", msg)
             mock_ubus.assert_called_with("system", "reboot", {}, __user__=user_admin)
 
     def test_call_ubus_security_checks(self):
         # 1. file.exec is blocked unconditionally
         with self.assertRaises(PermissionError):
-            self.tool.call_ubus("file", "exec", {"command": "ls"})
+            asyncio.run(self.tool.call_ubus("file", "exec", {"command": "ls"}))
 
         with self.assertRaises(PermissionError):
-            self.tool.call_ubus("file", "write", {"path": "/etc/rc.local"})
+            asyncio.run(self.tool.call_ubus("file", "write", {"path": "/etc/rc.local"}))
 
         # 2. Non-allowlist procedure blocked for regular user
         user_regular = {"id": "user_1", "role": "user"}
         with self.assertRaises(PermissionError):
-            self.tool.call_ubus("custom_service", "do_something", {}, __user__=user_regular)
+            asyncio.run(self.tool.call_ubus("custom_service", "do_something", {}, __user__=user_regular))
 
         # 3. Safe allowlist procedure allowed for regular user
         with patch.object(self.tool, "_ubus_call") as mock_ubus:
             mock_ubus.return_value = {"uptime": 120}
-            res = self.tool.call_ubus("system", "info", {}, __user__=user_regular)
+            res = asyncio.run(self.tool.call_ubus("system", "info", {}, __user__=user_regular))
             self.assertEqual(res, {"uptime": 120})
 
     def test_uci_get_sensitive_redaction(self):
@@ -141,7 +142,7 @@ class TestOpenWrtClient(unittest.TestCase):
         }
 
         with patch.object(self.tool, "_ubus_call", return_value=raw_config):
-            cleaned = self.tool.uci_get("wireless")
+            cleaned = asyncio.run(self.tool.uci_get("wireless"))
             self.assertEqual(cleaned["default_radio0"]["key"], "******")
             self.assertEqual(cleaned["default_radio0"]["ssid"], "MyHomeWifi")
             self.assertEqual(cleaned["vpn"]["private_key"], "******")
