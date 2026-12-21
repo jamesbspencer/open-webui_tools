@@ -191,6 +191,25 @@ class TestOpenBaoVault(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(res["path"], "/")
             self.assertEqual(res["keys"], ["apps/", "router"])
 
+        # Leaf secret path: LIST returns 404, GET /data/{path} returns 200 with key names only
+        async def fake_leaf_request(method, url, **kwargs):
+            if method == "LIST" and url == "/v1/kv/metadata/servers":
+                return MockResponse(404, {})
+            if method == "GET" and url == "/v1/kv/data/servers":
+                return MockResponse(
+                    200,
+                    {"data": {"data": {"tower1_ip": "10.0.0.2", "mini1_ip": "10.0.0.3"}}},
+                )
+            return MockResponse(404, {})
+
+        with patch.object(self.tool, "_request", new=AsyncMock(side_effect=fake_leaf_request)):
+            res = json.loads(await self.tool.list_secrets("servers"))
+            self.assertEqual(res["type"], "secret")
+            self.assertEqual(res["path"], "servers")
+            self.assertEqual(res["keys"], ["mini1_ip", "tower1_ip"])
+            self.assertNotIn("10.0.0.2", json.dumps(res))
+            self.assertIn("get_secret", res["note"])
+
         with patch.object(
             self.tool,
             "_request",

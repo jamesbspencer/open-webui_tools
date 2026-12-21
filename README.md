@@ -8,7 +8,7 @@ A collection of custom tools and extensions for [Open WebUI](https://github.com/
 
 ### 1. OpenBao Vault — Native Async ([`tools/openbao_vault.py`](tools/openbao_vault.py))
 
-A native async `httpx` OpenBao KV v2 tool (v1.1.0, Open WebUI 0.14.0+) with namespace support and real-time status event emitter updates.
+A native async `httpx` OpenBao KV v2 tool (v1.1.1, Open WebUI 0.14.0+) with namespace support and real-time status event emitter updates.
 
 - **Capabilities**:
   - `vault_status`: Check OpenBao server health, version, initialization, and seal state.

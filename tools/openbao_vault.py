@@ -1,7 +1,7 @@
 """
 title: OpenBao Vault
 author: Open WebUI Community
-version: 1.1.0
+version: 1.1.1
 description: Native async OpenBao KV v2 tool for connecting to a local or remote OpenBao server with username/password (userpass) authentication via the HTTP API.
 required_open_webui_version: 0.14.0
 """
@@ -219,6 +219,31 @@ class Tools:
             url = f"/v1/{self._mount()}/metadata/{cleaned}" if cleaned else f"/v1/{self._mount()}/metadata"
             resp = await self._request("LIST", url, __user__=__user__)
             if resp.status_code == 404:
+                if cleaned:
+                    # OpenBao returns 404 on LIST for leaf secrets (not folders).
+                    # Check if this path is a secret and return its key names (without values).
+                    data_resp = await self._request(
+                        "GET", f"/v1/{self._mount()}/data/{cleaned}", __user__=__user__
+                    )
+                    if data_resp.status_code == 200:
+                        secret_keys = sorted(
+                            (data_resp.json().get("data", {}).get("data", {}) or {}).keys()
+                        )
+                        await self._emit(
+                            __event_emitter__,
+                            f"'{cleaned}' is a secret with {len(secret_keys)} key(s)",
+                            done=True,
+                        )
+                        return json.dumps(
+                            {
+                                "mount": self._mount(),
+                                "path": cleaned,
+                                "type": "secret",
+                                "keys": secret_keys,
+                                "note": f"'{cleaned}' is a secret, not a folder. Call get_secret(path='{cleaned}') to read its values.",
+                            },
+                            indent=2,
+                        )
                 await self._emit(__event_emitter__, "No secrets found at path", done=True)
                 return json.dumps({"mount": self._mount(), "path": cleaned or "/", "keys": []})
             resp.raise_for_status()
